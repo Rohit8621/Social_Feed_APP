@@ -874,7 +874,19 @@
 </div>
 
 <script>
-const API_BASE = "http://127.0.0.1:8000";
+// ========== API Configuration ==========
+// Automatically detect environment - Fix for Render deployment
+const API_BASE = (() => {
+    const hostname = window.location.hostname;
+    // Local development
+    if (hostname === '127.0.0.1' || hostname === 'localhost' || hostname === '0.0.0.0') {
+        return 'http://127.0.0.1:8000';
+    }
+    // Production (Render, Railway, etc.) - use relative paths
+    return '';
+})();
+
+console.log(`🔗 API_BASE: ${API_BASE || 'Using relative paths (production)'}`);
 
 // DOM References
 const els = {
