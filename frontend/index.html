@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Social Feed</title>
+    <style>
+        :root {
+            /* Light Mode Colors */
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-nav: #ffffff;
+            --bg-footer: #ffffff;
+            --bg-modal: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #65676b;
+            --text-light: #ffffff;
+            --border-color: #e4e6eb;
+            --shadow-color: rgba(0,0,0,0.1);
+            --shadow-hover: rgba(0,0,0,0.15);
+            --input-border: #d0d7de;
+            --input-focus: #1a73e8;
+            --nav-active: #1a73e8;
+            --nav-active-text: #ffffff;
+            --nav-brand-color: #1a73e8;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+            --like-color: #e74c3c;
+            --like-hover: #f0f2f5;
+            --success: #28a745;
+            --danger: #dc3545;
+            --loading-bg: rgba(255, 255, 255, 0.95);
+            --auth-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --caption-font-size: 16px;
+            --caption-line-height: 1.6;
+            --card-padding: 20px;
+        }
+
+        /* Dark Mode Colors */
+        [data-theme="dark"] {
+            --bg-primary: #18191a;
+            --bg-secondary: #242526;
+            --bg-card: #242526;
+            --bg-nav: #242526;
+            --bg-footer: #242526;
+            --bg-modal: #242526;
+            --text-primary: #e4e6eb;
+            --text-secondary: #b0b3b8;
+            --text-light: #e4e6eb;
+            --border-color: #3e4042;
+            --shadow-color: rgba(0,0,0,0.3);
+            --shadow-hover: rgba(0,0,0,0.4);
+            --input-border: #3e4042;
+            --input-focus: #1a73e8;
+            --nav-active: #1a73e8;
+            --nav-active-text: #ffffff;
+            --nav-brand-color: #4a9eff;
+            --gradient-start: #1a73e8;
+            --gradient-end: #0d47a1;
+            --like-color: #e74c3c;
+            --like-hover: #3e4042;
+            --success: #28a745;
+            --danger: #dc3545;
+            --loading-bg: rgba(36, 37, 38, 0.95);
+            --auth-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.3s ease, color 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+            color: var(--text-primary);
+        }
+
+        .theme-toggle:hover {
+            background: var(--like-hover);
+        }
+
+        /* Loading Screen */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--loading-bg);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--input-focus);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .loading-dots {
+            display: inline-block;
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0% { content: ''; }
+            25% { content: '.'; }
+            50% { content: '..'; }
+            75% { content: '...'; }
+            100% { content: ''; }
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-nav);
+            box-shadow: 0 2px 4px var(--shadow-color);
+            padding: 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-shrink: 0;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--nav-brand-color);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-brand:hover {
+            opacity: 0.8;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .nav-links button:hover {
+            background: var(--like-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-links button.active {
+            background: var(--nav-active);
+            color: var(--nav-active-text);
+        }
+
+        .nav-links button.active:hover {
+            background: #1557b0;
+            color: white;
+        }
+
+        [data-theme="dark"] .nav-links button.active:hover {
+            background: #4a9eff;
+            color: white;
+        }
+
+        .nav-links .btn-logout {
+            color: var(--danger);
+        }
+
+        .nav-links .btn-logout:hover {
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+        }
+
+        .nav-links .btn-new-post {
+            background: var(--success);
+            color: white;
+        }
+
+        .nav-links .btn-new-post:hover {
+            background: #1e7e34;
+            color: white;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+        }
+
+        /* Screens */
+        #screenAuth {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--auth-bg);
+            flex: 1;
+            transition: background 0.3s ease;
+        }
+
+        #screenHome {
+            display: none;
+            flex: 1;
+        }
+
+        /* Auth Screen */
+        .auth-container {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px var(--shadow-color);
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 420px;
+            transform: translateY(-20px);
+            animation: slideUp 0.5s ease forwards;
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .auth-container {
+            opacity: 0;
+        }
+
+        .auth-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--nav-brand-color);
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--input-border);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: 0.3s;
+            font-family: inherit;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(26,115,232,0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            background: var(--nav-active);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(26,115,232,0.3);
+        }
+
+        .btn-secondary {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+        .btn-secondary:hover {
+            background: #d0d2d8;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #bb2d3b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(220,53,69,0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover {
+            background: #1e7e34;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(40,167,69,0.3);
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        .btn-like {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .btn-like:hover {
+            background: var(--like-hover);
+            transform: scale(1.05);
+        }
+
+        .btn-like.liked {
+            color: var(--like-color);
+        }
+
+        .btn-like .like-count {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .btn-like.liked .like-count {
+            color: var(--like-color);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .auth-buttons .btn { flex: 1; }
+
+        .msg {
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: none;
+        }
+        .msg.error {
+            display: block;
+            background: rgba(220, 53, 69, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(220, 53, 69, 0.2);
+        }
+        .msg.ok {
+            display: block;
+            background: rgba(40, 167, 69, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(40, 167, 69, 0.2);
+        }
+
+        /* Feed Grid */
+        .feed-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 28px;
+            margin-top: 20px;
+        }
+
+        .feed-msg {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px;
+            grid-column: 1 / -1;
+        }
+
+        .post-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px var(--shadow-color);
+            transition: 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+        }
+
+        .post-card:hover {
+            box-shadow: 0 8px 30px var(--shadow-hover);
+            transform: translateY(-6px);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px 10px 20px;
+        }
+
+        .post-user {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .post-user .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .post-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .post-caption {
+            padding: 4px 20px 14px 20px;
+            font-size: var(--caption-font-size);
+            line-height: var(--caption-line-height);
+            color: var(--text-primary);
+            flex-grow: 1;
+            word-wrap: break-word;
+        }
+
+        .post-media {
+            width: 100%;
+            max-height: 350px;
+            overflow: hidden;
+            background: var(--bg-primary);
+            position: relative;
+        }
+
+        .post-media img,
+        .post-media video {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 8px;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border-color);
+            justify-content: space-between;
+            align-items: center;
+            opacity: 0;
+            transition: 0.2s;
+        }
+
+        .post-card:hover .post-actions {
+            opacity: 1;
+        }
+
+        .post-actions-left {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .post-actions-right {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .post-actions .btn {
+            padding: 6px 16px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-modal);
+            border-radius: 20px;
+            padding: 35px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+
+        .modal .form-group label {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .modal .form-group input[type="file"] {
+            padding: 8px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .modal-actions .btn {
+            flex: 1;
+        }
+
+        .modal-actions .btn-secondary {
+            flex: 0.5;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--bg-footer);
+            border-top: 1px solid var(--border-color);
+            padding: 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            flex-shrink: 0;
+            margin-top: auto;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .footer span {
+            color: var(--nav-brand-color);
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                height: auto;
+                padding: 12px 0;
+                gap: 10px;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .nav-links button {
+                font-size: 13px;
+                padding: 6px 12px;
+            }
+
+            .feed-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .post-actions {
+                opacity: 1;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .post-actions-left,
+            .post-actions-right {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .auth-container {
+                padding: 30px 24px;
+                margin: 20px;
+            }
+
+            .post-caption {
+                font-size: 15px;
+                padding: 4px 16px 12px 16px;
+            }
+
+            .post-header {
+                padding: 14px 16px 8px 16px;
+            }
+
+            .post-actions {
+                padding: 10px 16px;
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .feed-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loader"></div>
+    <div class="loading-text">
+        Please wait<span class="loading-dots">...</span>
+    </div>
+</div>
+
+<!-- Navigation -->
+<nav class="navbar" id="mainNav" style="display:none;">
+    <div class="nav-container">
+        <a href="#" class="nav-brand" id="navHome">📱 Feed</a>
+        <div class="nav-links">
+            <button class="active" data-page="home" id="navHomeBtn">🏠 Home</button>
+            <button data-page="myfeeds" id="navMyFeedsBtn">📝 My Feeds</button>
+            <button data-page="contact" id="navContactBtn">📧 Contact</button>
+            <button class="btn-new-post" id="navNewPostBtn">➕ New Post</button>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Theme">🌙</button>
+            <button class="btn-logout" id="navLogoutBtn">🚪 Logout</button>
+        </div>
+    </div>
+</nav>
+
+<!-- Auth Screen -->
+<div id="screenAuth">
+    <div class="auth-container">
+        <div class="auth-title">Welcome</div>
+        <div class="auth-subtitle">Sign in to see your feed</div>
+
+        <div id="authMsg" class="msg"></div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="you@example.com" />
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="••••••••" />
+        </div>
+
+        <div class="auth-buttons">
+            <button class="btn btn-primary" id="btnLogin">Sign In</button>
+            <button class="btn btn-secondary" id="btnSignup">Sign Up</button>
+        </div>
+    </div>
+</div>
+
+<!-- Home Screen -->
+<div id="screenHome">
+    <div class="main-container">
+        <div class="page-header">
+            <h2 id="pageTitle">All Feeds</h2>
+            <p id="pageSubtitle">Discover posts from everyone</p>
+        </div>
+
+        <div id="feedMsg" class="msg"></div>
+        <div id="feed" class="feed-grid"></div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="footer" id="mainFooter" style="display:none;">
+    © 2026 <span>Rohit Sharma</span>. All rights reserved.
+</div>
+
+<!-- Create/Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-title" id="modalTitle">New Post</div>
+        <div id="modalMsg" class="msg"></div>
+
+        <div class="form-group">
+            <label for="modalFile">Choose Media <span id="fileRequired" style="color:var(--danger);">*</span></label>
+            <input type="file" id="modalFile" accept="image/*,video/*" />
+            <small style="color:var(--text-secondary);font-size:12px;" id="fileHelp">Select an image or video</small>
+        </div>
+
+        <div class="form-group">
+            <label for="modalCaption">Caption <span style="color:var(--danger);">*</span></label>
+            <textarea id="modalCaption" placeholder="What's on your mind?"></textarea>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+            <button class="btn btn-primary" id="modalSave">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal-overlay" id="contactModalOverlay">
+    <div class="modal">
+        <div class="modal-title">📧 Contact Us</div>
+        <div id="contactMsg" class="msg"></div>
+
+        <div class="form-group">
+            <label for="contactName">Your Name</label>
+            <input type="text" id="contactName" placeholder="John Doe" />
+        </div>
+
+        <div class="form-group">
+            <label for="contactEmail">Your Email</label>
+            <input type="email" id="contactEmail" placeholder="you@example.com" />
+        </div>
+
+        <div class="form-group">
+            <label for="contactSubject">Subject</label>
+            <input type="text" id="contactSubject" placeholder="Subject" />
+        </div>
+
+        <div class="form-group">
+            <label for="contactMessage">Message</label>
+            <textarea id="contactMessage" placeholder="Your message here..." rows="4"></textarea>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" id="contactCancel">Cancel</button>
+            <button class="btn btn-primary" id="contactSend">Send Message</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_BASE = "http://127.0.0.1:8000";
+
+// DOM References
+const els = {
+    email: document.getElementById("email"),
+    password: document.getElementById("password"),
+    btnLogin: document.getElementById("btnLogin"),
+    btnSignup: document.getElementById("btnSignup"),
+    authMsg: document.getElementById("authMsg"),
+    screenAuth: document.getElementById("screenAuth"),
+    screenHome: document.getElementById("screenHome"),
+    feedMsg: document.getElementById("feedMsg"),
+    feed: document.getElementById("feed"),
+    modalOverlay: document.getElementById("modalOverlay"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalFile: document.getElementById("modalFile"),
+    modalCaption: document.getElementById("modalCaption"),
+    modalSave: document.getElementById("modalSave"),
+    modalCancel: document.getElementById("modalCancel"),
+    modalMsg: document.getElementById("modalMsg"),
+    fileRequired: document.getElementById("fileRequired"),
+    fileHelp: document.getElementById("fileHelp"),
+    // Navigation
+    mainNav: document.getElementById("mainNav"),
+    mainFooter: document.getElementById("mainFooter"),
+    navHome: document.getElementById("navHome"),
+    navHomeBtn: document.getElementById("navHomeBtn"),
+    navMyFeedsBtn: document.getElementById("navMyFeedsBtn"),
+    navContactBtn: document.getElementById("navContactBtn"),
+    navNewPostBtn: document.getElementById("navNewPostBtn"),
+    navLogoutBtn: document.getElementById("navLogoutBtn"),
+    themeToggle: document.getElementById("themeToggle"),
+    pageTitle: document.getElementById("pageTitle"),
+    pageSubtitle: document.getElementById("pageSubtitle"),
+    // Contact
+    contactModalOverlay: document.getElementById("contactModalOverlay"),
+    contactName: document.getElementById("contactName"),
+    contactEmail: document.getElementById("contactEmail"),
+    contactSubject: document.getElementById("contactSubject"),
+    contactMessage: document.getElementById("contactMessage"),
+    contactSend: document.getElementById("contactSend"),
+    contactCancel: document.getElementById("contactCancel"),
+    contactMsg: document.getElementById("contactMsg"),
+    // Loading
+    loadingOverlay: document.getElementById("loadingOverlay"),
+};
+
+let currentPage = 'home';
+let editingPostId = null;
+
+// ========== Theme Management ==========
+function getCurrentTheme() {
+    return document.documentElement.getAttribute('data-theme') || 'light';
+}
+
+function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    updateThemeIcon(theme);
+}
+
+function toggleTheme() {
+    const current = getCurrentTheme();
+    const newTheme = current === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+}
+
+function updateThemeIcon(theme) {
+    if (els.themeToggle) {
+        els.themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+        els.themeToggle.title = theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode';
+    }
+}
+
+function loadTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+    setTheme(theme);
+}
+
+// ========== Utilities ==========
+function setMsg(el, text, type) {
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "msg";
+    if (type) el.classList.add(type);
+    el.style.display = text ? "block" : "none";
+}
+
+function getToken() {
+    return localStorage.getItem("token");
+}
+
+function setToken(token) {
+    if (token) localStorage.setItem("token", token);
+    else localStorage.removeItem("token");
+}
+
+function authHeaders() {
+    const token = getToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function getUsernameFromEmail(email) {
+    if (!email) return "User";
+    return email.split('@')[0];
+}
+
+function getInitials(name) {
+    if (!name) return "U";
+    return name.charAt(0).toUpperCase();
+}
+
+function showLoading(show) {
+    if (show) {
+        els.loadingOverlay.classList.add('active');
+    } else {
+        els.loadingOverlay.classList.remove('active');
+    }
+}
+
+function showAuth() {
+    els.screenAuth.style.display = "flex";
+    els.screenHome.style.display = "none";
+    els.mainNav.style.display = "none";
+    els.mainFooter.style.display = "none";
+    setMsg(els.authMsg, "", null);
+}
+
+function showHome() {
+    els.screenAuth.style.display = "none";
+    els.screenHome.style.display = "block";
+    els.mainNav.style.display = "block";
+    els.mainFooter.style.display = "block";
+    setMsg(els.feedMsg, "", null);
+}
+
+function setActiveNav(page) {
+    currentPage = page;
+    [els.navHomeBtn, els.navMyFeedsBtn, els.navContactBtn].forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    if (page === 'home') els.navHomeBtn.classList.add('active');
+    else if (page === 'myfeeds') els.navMyFeedsBtn.classList.add('active');
+    else if (page === 'contact') els.navContactBtn.classList.add('active');
+}
+
+// ========== Render Post ==========
+function renderPost(post) {
+    const media = post.file_type === "video"
+        ? `<video controls src="${post.url}"></video>`
+        : `<img src="${post.url}" alt="post" loading="lazy" />`;
+
+    const isOwner = post.is_owner === true;
+    const likeIcon = post.is_liked ? '❤️' : '🤍';
+    const likeClass = post.is_liked ? 'liked' : '';
+    const username = getUsernameFromEmail(post.email);
+    const initial = getInitials(username);
+
+    return `
+        <div class="post-card" data-post-id="${post.id}">
+            <div class="post-header">
+                <span class="post-user">
+                    <span class="avatar">${initial}</span>
+                    ${escapeHtml(username)}
+                </span>
+                <span class="post-time">${new Date(post.created_at).toLocaleString()}</span>
+            </div>
+            <div class="post-media">${media}</div>
+            <div class="post-caption">${escapeHtml(post.caption || "")}</div>
+            <div class="post-actions">
+                <div class="post-actions-left">
+                    <button class="btn-like ${likeClass}" data-id="${post.id}" data-liked="${post.is_liked}">
+                        ${likeIcon} <span class="like-count">${post.like_count || 0}</span>
+                    </button>
+                </div>
+                <div class="post-actions-right">
+                    ${isOwner ? `
+                        <button class="btn btn-primary btn-sm btn-edit" data-id="${post.id}">✏️ Edit</button>
+                        <button class="btn btn-danger btn-sm btn-delete" data-id="${post.id}">🗑️ Delete</button>
+                    ` : `
+                        <span style="font-size:12px;color:var(--text-secondary);">By ${escapeHtml(username)}</span>
+                    `}
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+// ========== Feed ==========
+async function fetchFeed(filter = 'all') {
+    setMsg(els.feedMsg, "Loading feed...", null);
+    els.feed.innerHTML = "";
+
+    try {
+        const res = await fetch(`${API_BASE}/feed`, {
+            method: "GET",
+            headers: { ...authHeaders() },
+        });
+
+        if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || `HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        let posts = data.posts || [];
+
+        if (filter === 'myfeeds') {
+            const token = getToken();
+            if (token) {
+                try {
+                    const payload = JSON.parse(atob(token.split('.')[1]));
+                    const userId = payload.sub;
+                    posts = posts.filter(p => p.user_id === userId);
+                } catch (e) {
+                    console.error('Failed to decode token', e);
+                }
+            }
+        }
+
+        if (posts.length === 0) {
+            els.feed.innerHTML = `<div class="feed-msg">${filter === 'myfeeds' ? 'You haven\'t created any posts yet.' : 'No posts yet. Create one!'}</div>`;
+            setMsg(els.feedMsg, "", null);
+            return;
+        }
+
+        els.feed.innerHTML = posts.map(renderPost).join("");
+
+        document.querySelectorAll(".btn-delete").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const postId = btn.dataset.id;
+                if (confirm("Delete this post?")) {
+                    deletePost(postId);
+                }
+            });
+        });
+
+        document.querySelectorAll(".btn-edit").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const postId = btn.dataset.id;
+                openEditModal(postId);
+            });
+        });
+
+        document.querySelectorAll(".btn-like").forEach(btn => {
+            btn.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                const postId = btn.dataset.id;
+                const isLiked = btn.dataset.liked === 'true';
+                await handleLikeToggle(postId, isLiked, btn);
+            });
+        });
+
+        setMsg(els.feedMsg, "", null);
+
+    } catch (err) {
+        setMsg(els.feedMsg, err.message || String(err), "error");
+    }
+}
+
+// ========== Like/Unlike Functions ==========
+async function toggleLike(postId, isLiked) {
+    try {
+        const url = `${API_BASE}/posts/${postId}/like`;
+        const method = isLiked ? 'DELETE' : 'POST';
+        
+        const res = await fetch(url, {
+            method: method,
+            headers: { ...authHeaders() },
+        });
+
+        if (!res.ok) {
+            let errorMsg = `HTTP ${res.status}`;
+            try {
+                const errorData = await res.json();
+                errorMsg = errorData.detail || errorData.message || errorMsg;
+            } catch (e) {
+                try {
+                    errorMsg = await res.text() || errorMsg;
+                } catch (e2) {}
+            }
+            throw new Error(errorMsg);
+        }
+
+        const data = await res.json();
+        return data;
+    } catch (err) {
+        console.error('Toggle like error:', err);
+        throw err;
+    }
+}
+
+async function handleLikeToggle(postId, isLiked, btnElement) {
+    const likeCountSpan = btnElement.querySelector('.like-count');
+    const currentCount = parseInt(likeCountSpan.textContent) || 0;
+    
+    const previousState = {
+        isLiked: isLiked,
+        count: currentCount
+    };
+    
+    const newCount = isLiked ? Math.max(0, currentCount - 1) : currentCount + 1;
+    const newIsLiked = !isLiked;
+    
+    btnElement.dataset.liked = newIsLiked ? 'true' : 'false';
+    btnElement.innerHTML = `${newIsLiked ? '❤️' : '🤍'} <span class="like-count">${newCount}</span>`;
+    
+    if (newIsLiked) {
+        btnElement.classList.add('liked');
+    } else {
+        btnElement.classList.remove('liked');
+    }
+    
+    try {
+        const result = await toggleLike(postId, isLiked);
+        
+        const countSpan = btnElement.querySelector('.like-count');
+        if (countSpan) {
+            countSpan.textContent = result.like_count || 0;
+        }
+        
+        const serverIsLiked = result.is_liked === true;
+        btnElement.dataset.liked = serverIsLiked ? 'true' : 'false';
+        btnElement.innerHTML = `${serverIsLiked ? '❤️' : '🤍'} <span class="like-count">${result.like_count || 0}</span>`;
+        
+        if (serverIsLiked) {
+            btnElement.classList.add('liked');
+        } else {
+            btnElement.classList.remove('liked');
+        }
+        
+    } catch (err) {
+        console.error('Like toggle failed, rolling back:', err);
+        
+        btnElement.dataset.liked = previousState.isLiked ? 'true' : 'false';
+        btnElement.innerHTML = `${previousState.isLiked ? '❤️' : '🤍'} <span class="like-count">${previousState.count}</span>`;
+        
+        if (previousState.isLiked) {
+            btnElement.classList.add('liked');
+        } else {
+            btnElement.classList.remove('liked');
+        }
+        
+        const errorMsg = err.message || "Failed to toggle like";
+        setMsg(els.feedMsg, "⚠️ " + errorMsg, "error");
+        setTimeout(() => setMsg(els.feedMsg, "", null), 4000);
+    }
+}
+
+// ========== Delete Post ==========
+async function deletePost(postId) {
+    try {
+        const res = await fetch(`${API_BASE}/posts/${postId}`, {
+            method: "DELETE",
+            headers: { ...authHeaders() },
+        });
+
+        if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || `HTTP ${res.status}`);
+        }
+
+        const filter = currentPage === 'myfeeds' ? 'myfeeds' : 'all';
+        await fetchFeed(filter);
+        setMsg(els.feedMsg, "Post deleted successfully", "ok");
+        setTimeout(() => setMsg(els.feedMsg, "", null), 3000);
+    } catch (err) {
+        setMsg(els.feedMsg, "Delete failed: " + err.message, "error");
+    }
+}
+
+// ========== Edit Post ==========
+async function openEditModal(postId) {
+    try {
+        const res = await fetch(`${API_BASE}/feed`, {
+            method: "GET",
+            headers: { ...authHeaders() },
+        });
+        const data = await res.json();
+        const post = data.posts?.find(p => p.id === postId);
+        
+        if (!post) {
+            setMsg(els.feedMsg, "Post not found", "error");
+            return;
+        }
+
+        editingPostId = postId;
+        els.modalTitle.textContent = "Edit Post";
+        els.modalCaption.value = post.caption || "";
+        els.modalFile.value = "";
+        els.modalFile.required = false;
+        els.fileRequired.style.display = 'none';
+        els.fileHelp.textContent = 'Leave empty to keep current image';
+        
+        els.modalOverlay.classList.add("active");
+        setMsg(els.modalMsg, "", null);
+
+        els.modalSave.onclick = async () => {
+            const caption = els.modalCaption.value.trim();
+            const file = els.modalFile.files[0];
+
+            if (!caption) {
+                setMsg(els.modalMsg, "Please enter a caption", "error");
+                return;
+            }
+
+            setMsg(els.modalMsg, "Updating post...", null);
+            els.modalSave.disabled = true;
+
+            try {
+                await updatePost(editingPostId, caption, file);
+                closeModal();
+                const filter = currentPage === 'myfeeds' ? 'myfeeds' : 'all';
+                await fetchFeed(filter);
+                setMsg(els.feedMsg, "Post updated successfully!", "ok");
+                setTimeout(() => setMsg(els.feedMsg, "", null), 3000);
+            } catch (err) {
+                setMsg(els.modalMsg, "Update failed: " + err.message, "error");
+            } finally {
+                els.modalSave.disabled = false;
+            }
+        };
+
+    } catch (err) {
+        setMsg(els.feedMsg, "Failed to load post for edit: " + err.message, "error");
+    }
+}
+
+// ========== Update Post ==========
+async function updatePost(postId, caption, file = null) {
+    const formData = new FormData();
+    formData.append("caption", caption);
+    if (file) {
+        formData.append("file", file);
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/posts/${postId}`, {
+            method: "PATCH",
+            headers: { ...authHeaders() },
+            body: formData,
+        });
+
+        if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || `HTTP ${res.status}`);
+        }
+
+        return await res.json();
+    } catch (err) {
+        throw err;
+    }
+}
+
+// ========== Create Post ==========
+async function createPost(file, caption) {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("caption", caption);
+
+    try {
+        const res = await fetch(`${API_BASE}/upload`, {
+            method: "POST",
+            headers: { ...authHeaders() },
+            body: formData,
+        });
+
+        if (!res.ok) {
+            const text = await res.text();
+            throw new Error(text || `HTTP ${res.status}`);
+        }
+
+        return await res.json();
+    } catch (err) {
+        throw err;
+    }
+}
+
+// ========== Modal Controls ==========
+function openNewPostModal() {
+    editingPostId = null;
+    els.modalTitle.textContent = "New Post";
+    els.modalCaption.value = "";
+    els.modalFile.value = "";
+    els.modalFile.required = true;
+    els.fileRequired.style.display = 'inline';
+    els.fileHelp.textContent = 'Select an image or video';
+    
+    setMsg(els.modalMsg, "", null);
+    els.modalOverlay.classList.add("active");
+
+    els.modalSave.onclick = async () => {
+        const file = els.modalFile.files[0];
+        const caption = els.modalCaption.value.trim();
+
+        if (!file) {
+            setMsg(els.modalMsg, "Please select a file", "error");
+            return;
+        }
+
+        if (!caption) {
+            setMsg(els.modalMsg, "Please enter a caption", "error");
+            return;
+        }
+
+        setMsg(els.modalMsg, "Uploading...", null);
+        els.modalSave.disabled = true;
+
+        try {
+            await createPost(file, caption);
+            closeModal();
+            const filter = currentPage === 'myfeeds' ? 'myfeeds' : 'all';
+            await fetchFeed(filter);
+            setMsg(els.feedMsg, "Post created successfully!", "ok");
+            setTimeout(() => setMsg(els.feedMsg, "", null), 3000);
+        } catch (err) {
+            setMsg(els.modalMsg, "Upload failed: " + err.message, "error");
+        } finally {
+            els.modalSave.disabled = false;
+        }
+    };
+}
+
+function closeModal() {
+    els.modalOverlay.classList.remove("active");
+    els.modalFile.value = "";
+    els.modalCaption.value = "";
+    setMsg(els.modalMsg, "", null);
+    els.modalSave.disabled = false;
+    editingPostId = null;
+}
+
+// ========== Contact Functions ==========
+function openContactModal() {
+    els.contactModalOverlay.classList.add("active");
+    setMsg(els.contactMsg, "", null);
+    els.contactName.value = "";
+    els.contactEmail.value = "";
+    els.contactSubject.value = "";
+    els.contactMessage.value = "";
+}
+
+function closeContactModal() {
+    els.contactModalOverlay.classList.remove("active");
+    setMsg(els.contactMsg, "", null);
+    navigateToHome();
+}
+
+async function sendContactMessage() {
+    const name = els.contactName.value.trim();
+    const email = els.contactEmail.value.trim();
+    const subject = els.contactSubject.value.trim();
+    const message = els.contactMessage.value.trim();
+
+    if (!name || !email || !subject || !message) {
+        setMsg(els.contactMsg, "Please fill in all fields", "error");
+        return;
+    }
+
+    if (!email.includes('@')) {
+        setMsg(els.contactMsg, "Please enter a valid email", "error");
+        return;
+    }
+
+    setMsg(els.contactMsg, "Opening email client...", null);
+    els.contactSend.disabled = true;
+
+    try {
+        const mailtoLink = `mailto:your-email@example.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)}`;
+        window.open(mailtoLink, '_blank');
+        
+        setMsg(els.contactMsg, "✅ Email client opened! Please send the message.", "ok");
+        setTimeout(() => {
+            closeContactModal();
+        }, 3000);
+    } catch (err) {
+        setMsg(els.contactMsg, "Failed to open email client: " + err.message, "error");
+    } finally {
+        els.contactSend.disabled = false;
+    }
+}
+
+// ========== Auth Handlers ==========
+async function handleLogin() {
+    setMsg(els.authMsg, "Logging in...", null);
+    showLoading(true);
+
+    const email = els.email?.value;
+    const password = els.password?.value;
+
+    if (!email || !password) {
+        showLoading(false);
+        throw new Error("Please enter email and password");
+    }
+
+    const formData = new URLSearchParams();
+    formData.append("username", email);
+    formData.append("password", password);
+
+    try {
+        const res = await fetch(`${API_BASE}/auth/jwt/login`, {
+            method: "POST",
+            headers: { 
+                "Content-Type": "application/x-www-form-urlencoded" 
+            },
+            body: formData.toString(),
+        });
+
+        let data;
+        try {
+            data = await res.json();
+        } catch {
+            data = {};
+        }
+
+        if (!res.ok) {
+            showLoading(false);
+            const errorMsg = data.detail || data.message || `HTTP ${res.status}`;
+            throw new Error(errorMsg);
+        }
+
+        const token = data.access_token;
+        if (!token) {
+            showLoading(false);
+            throw new Error("No access token returned");
+        }
+
+        setToken(token);
+        showLoading(false);
+        setMsg(els.authMsg, "Login successful!", "ok");
+        showHome();
+        setActiveNav('home');
+        els.pageTitle.textContent = "All Feeds";
+        els.pageSubtitle.textContent = "Discover posts from everyone";
+        await fetchFeed('all');
+    } catch (err) {
+        showLoading(false);
+        throw err;
+    }
+}
+
+async function handleSignup() {
+    setMsg(els.authMsg, "Signing up...", null);
+    showLoading(true);
+
+    const email = els.email?.value;
+    const password = els.password?.value;
+
+    if (!email || !password) {
+        showLoading(false);
+        throw new Error("Please enter email and password");
+    }
+
+    if (password.length < 6) {
+        showLoading(false);
+        throw new Error("Password must be at least 6 characters");
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ 
+                email: email, 
+                password: password
+            }),
+        });
+
+        let data;
+        try {
+            data = await res.json();
+        } catch {
+            data = {};
+        }
+
+        if (!res.ok) {
+            showLoading(false);
+            const errorMsg = data.detail || data.message || `HTTP ${res.status}`;
+            throw new Error(errorMsg);
+        }
+
+        try {
+            const loginFormData = new URLSearchParams();
+            loginFormData.append("username", email);
+            loginFormData.append("password", password);
+            
+            const loginRes = await fetch(`${API_BASE}/auth/jwt/login`, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: loginFormData.toString(),
+            });
+            
+            const loginData = await loginRes.json();
+            if (loginRes.ok && loginData.access_token) {
+                setToken(loginData.access_token);
+                showLoading(false);
+                setMsg(els.authMsg, "✅ Welcome! You are now logged in.", "ok");
+                showHome();
+                setActiveNav('home');
+                els.pageTitle.textContent = "All Feeds";
+                els.pageSubtitle.textContent = "Discover posts from everyone";
+                await fetchFeed('all');
+            } else {
+                showLoading(false);
+                setMsg(els.authMsg, "✅ Signup successful! Please login.", "ok");
+                els.password.value = "";
+            }
+        } catch (autoLoginErr) {
+            showLoading(false);
+            setMsg(els.authMsg, "✅ Signup successful! Please login.", "ok");
+            els.password.value = "";
+        }
+    } catch (err) {
+        showLoading(false);
+        throw err;
+    }
+}
+
+// ========== Logout ==========
+function handleLogout() {
+    showLoading(true);
+    setToken(null);
+    els.feed.innerHTML = "";
+    setMsg(els.feedMsg, "", null);
+    setMsg(els.authMsg, "Logged out", null);
+    showAuth();
+    showLoading(false);
+}
+
+// ========== Navigation Handlers ==========
+function navigateToHome() {
+    setActiveNav('home');
+    els.pageTitle.textContent = "All Feeds";
+    els.pageSubtitle.textContent = "Discover posts from everyone";
+    fetchFeed('all');
+}
+
+function navigateToMyFeeds() {
+    setActiveNav('myfeeds');
+    els.pageTitle.textContent = "My Feeds";
+    els.pageSubtitle.textContent = "Posts created by you";
+    fetchFeed('myfeeds');
+}
+
+function navigateToContact() {
+    setActiveNav('contact');
+    els.pageTitle.textContent = "Contact Us";
+    els.pageSubtitle.textContent = "We'd love to hear from you!";
+    els.feed.innerHTML = "";
+    setMsg(els.feedMsg, "", null);
+    openContactModal();
+}
+
+// ========== Event Listeners ==========
+// Auth
+els.btnLogin?.addEventListener("click", async () => {
+    try {
+        await handleLogin();
+    } catch (err) {
+        setMsg(els.authMsg, err.message || String(err), "error");
+    }
+});
+
+els.btnSignup?.addEventListener("click", async () => {
+    try {
+        await handleSignup();
+    } catch (err) {
+        setMsg(els.authMsg, err.message || String(err), "error");
+    }
+});
+
+// Navigation
+els.navHomeBtn?.addEventListener("click", navigateToHome);
+els.navMyFeedsBtn?.addEventListener("click", navigateToMyFeeds);
+els.navContactBtn?.addEventListener("click", navigateToContact);
+els.navHome?.addEventListener("click", (e) => {
+    e.preventDefault();
+    navigateToHome();
+});
+
+els.navNewPostBtn?.addEventListener("click", openNewPostModal);
+els.navLogoutBtn?.addEventListener("click", handleLogout);
+
+// Theme Toggle
+els.themeToggle?.addEventListener("click", toggleTheme);
+
+// Modal
+els.modalCancel?.addEventListener("click", closeModal);
+els.modalOverlay?.addEventListener("click", (e) => {
+    if (e.target === els.modalOverlay) closeModal();
+});
+
+// Contact Modal
+els.contactCancel?.addEventListener("click", closeContactModal);
+els.contactSend?.addEventListener("click", sendContactMessage);
+els.contactModalOverlay?.addEventListener("click", (e) => {
+    if (e.target === els.contactModalOverlay) closeContactModal();
+});
+
+// Enter key support
+els.password?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") els.btnLogin?.click();
+});
+
+els.email?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") els.password?.focus();
+});
+
+// ========== Initialize ==========
+(() => {
+    loadTheme();
+    const token = getToken();
+    if (token) {
+        showHome();
+        setActiveNav('home');
+        els.pageTitle.textContent = "All Feeds";
+        els.pageSubtitle.textContent = "Discover posts from everyone";
+        fetchFeed('all');
+    } else {
+        showAuth();
+    }
+})();
+</script>
+
+</body>
+</html>
